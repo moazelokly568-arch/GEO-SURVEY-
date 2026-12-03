@@ -23,6 +23,7 @@
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <!-- مكتبة تحويل الـ PDF -->
+
 <style>
 :root{
   color-scheme:dark;
@@ -608,6 +609,7 @@ details{margin-bottom:8px}summary{cursor:pointer;color:var(--bl);margin-bottom:6
     <h2 style="margin:0 0 5px;color:var(--bl)">GeoDev Studio Pro</h2>
     <p class="mt" style="margin-bottom:20px">الإصدار 2.0</p>
     <p style="line-height:1.8">تم التطوير بواسطة المهندس/ <b>أحمد سمير</b><br><span class="mt">خبير الجيوماتكس والمساحة</span></p>
+    <p class="mt" style="margin-top:10px;font-size:12px">نسخة معدّلة خاصة (فرع من عمل م. أحمد سمير)</p>
     <div class="row" style="justify-content:center;margin-top:20px">
       <button class="k" onclick="toast('شكراً لتقييمك!','success')">تقييم التطبيق</button>
     </div>
@@ -661,9 +663,7 @@ details{margin-bottom:8px}summary{cursor:pointer;color:var(--bl);margin-bottom:6
 <section id="s-admin" class="sec">
 <div id="adminGate" class="card">
   <h3>لوحة الإدارة</h3>
-  <p class="mt" id="admMsg">هذه اللوحة محمية بكلمة مرور خاصة بالمالك، تُضبط أول مرة على هذا الجهاز.</p>
-  <input id="admPw" type="password" class="c" placeholder="كلمة المرور" style="width:100%;margin-bottom:8px" autocomplete="new-password">
-  <input id="admPw2" type="password" class="c" placeholder="تأكيد كلمة المرور (أول مرة فقط)" style="width:100%;margin-bottom:8px;display:none" autocomplete="new-password">
+  <p class="mt">الدخول متاح لحساب الإدارة فقط، بعد تسجيل الدخول والتحقق من البريد الإلكتروني.</p>
   <button class="g" style="width:100%" onclick="adminLogin()">دخول لوحة الإدارة</button>
 </div>
 
@@ -734,9 +734,9 @@ details{margin-bottom:8px}summary{cursor:pointer;color:var(--bl);margin-bottom:6
 <div id="ov"><div class="bar"><b>الرابط</b><div id="url" class="c">https://my-site.preview/</div><button class="k" onclick="mount($('ovf'),html())" title="تحديث">⟳</button><button class="k" onclick="dev('420px')">جوال</button><button class="k" onclick="dev('860px')">لوحي</button><button class="k" onclick="dev('100%')">حاسوب</button><button class="k" onclick="dlText(html(),'site.html')">تحميل</button><button class="r" onclick="ov(false)">إغلاق ✕</button></div><div id="ovw"><iframe id="ovf" sandbox="allow-scripts allow-popups allow-forms"></iframe></div></div>
 
 <script>
-const ADMIN_EMAIL="eng.ahmedsamir.gis@gmail.com";
+const ADMIN_EMAIL="owner-admin-disabled@invalid.local";
 const $=id=>document.getElementById(id);
-const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const DEFAULT_AI={
   provider:'groq',
@@ -1051,7 +1051,7 @@ const PROVIDERS={
   custom:{n:'مخصص',base:'',model:'',needKey:true}
 };
 function aiSettings(){
-  if (!isAdm()) {
+  if (sessionStorage.getItem("gd_role") !== "admin") {
     return toast("إعدادات الذكاء الاصطناعي متاحة للأدمن فقط", "error");
   }
   const c=getCfg(),p=c.provider||'groq',cur=PROVIDERS[p];
@@ -1507,10 +1507,10 @@ function triSolve(){
       drawUnitCircle(ang);return;
     }
     if(m==="sss"){a=v('a');b=v('b');c=v('c');if(!a||!b||!c)throw"أدخل الكل";if(a+b<=c||a+c<=b||b+c<=a)throw"شروط غير محققة";A=R(Math.acos((b*b+c*c-a*a)/(2*b*c)));B=R(Math.acos((a*a+c*c-b*b)/(2*a*c)));C=180-A-B}
-    else if(m==="sas"){a=v('a');b=v('b');C=v('C');if(!a||!b||!C)throw"أدخل";if(C>=180)throw"الزاوية لازم أقل من 180";c=Math.sqrt(a*a+b*b-2*a*b*Math.cos(D(C)));A=R(Math.atan2(a*Math.sin(D(C)),b-a*Math.cos(D(C))));B=180-A-C}
+    else if(m==="sas"){a=v('a');b=v('b');C=v('C');if(!a||!b||!C)throw"أدخل";c=Math.sqrt(a*a+b*b-2*a*b*Math.cos(D(C)));A=R(Math.acos((b*b+c*c-a*a)/(2*b*c)));B=180-A-C}
     else if(m==="asa"){A=v('A');B=v('B');c=v('c');if(!A||!B||!c)throw"أدخل";C=180-A-B;if(C<=0)throw"مجموع الزوايا يجب < 180";a=c*Math.sin(D(A))/Math.sin(D(C));b=c*Math.sin(D(B))/Math.sin(D(C))}
     else if(m==="aas"){A=v('A');B=v('B');a=v('a');if(!A||!B||!a)throw"أدخل";C=180-A-B;b=a*Math.sin(D(B))/Math.sin(D(A));c=a*Math.sin(D(C))/Math.sin(D(A))}
-    else{a=v('a');b=v('b');c=v('c');const given=[a,b,c].filter(x=>x).length;if(given<2)throw"أدخل ضلعين";if(a&&b)c=Math.hypot(a,b);else if(a&&c){if(c<=a)throw"الوتر لازم يكون أكبر من أي ضلع";b=Math.sqrt(c*c-a*a)}else if(b&&c){if(c<=b)throw"الوتر لازم يكون أكبر من أي ضلع";a=Math.sqrt(c*c-b*b)}A=R(Math.asin(a/c));B=90-A;C=90}
+    else{a=v('a');b=v('b');c=v('c');const given=[a,b,c].filter(x=>x).length;if(given<2)throw"أدخل ضلعين";if(a&&b)c=Math.hypot(a,b);else if(a&&c){if(c<=a)throw"الوتر لازم يكون أكبر من الضلع";b=Math.sqrt(c*c-a*a)}else if(b&&c){if(c<=b)throw"الوتر لازم يكون أكبر من الضلع";a=Math.sqrt(c*c-b*b)}A=R(Math.asin(a/c));B=90-A;C=90}
     if(a<=0||b<=0||c<=0)throw"الأضلاع لازم موجبة";
     const s=(a+b+c)/2,area=Math.sqrt(Math.max(0,s*(s-a)*(s-b)*(s-c))),per=a+b+c;
     $("triResult").innerHTML=`<div class="res" style="line-height:2">
@@ -1646,14 +1646,18 @@ function askGis(topic,category){
 }
 
 /* ===== Admin ===== */
+function adminLogin(){
+  if(sessionStorage.getItem("gd_role")==="admin"){
+    adminAuthed=true;
+    $("adminGate").style.display="none";
+    $("adminPanel").style.display="block";
+    adminLoad();
+  }else toast("هذه اللوحة مخصصة لحساب الإدارة فقط","error");
+}
 function adminLock(){
   adminAuthed=false;
-  try{sessionStorage.removeItem('gd_owner_adm')}catch(e){}
-  syncAdmin();
-  window.dispatchEvent(new Event('gd-admin-locked'));
   $("adminGate").style.display="block";
   $("adminPanel").style.display="none";
-  go('agent');
 }
 function adminLoad(){
   $("adminSys").value=SYS;
@@ -1809,8 +1813,8 @@ function exportGJ(){
 
 /* ===== COORDINATES ===== */
 function utmConv(lat,lng){
-  if(!isFinite(lat)||!isFinite(lng)||lat>84||lat<-80||Math.abs(lng)>180)throw"إحداثيات خارج نطاق UTM";
-  const zone=Math.floor((lng+180)/6)+1;
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)throw new Error("إحداثيات خارج النطاق (lat ±90, lng ±180)");
+  const zone=Math.min(60,Math.floor((lng+180)/6)+1);
   const proj=`+proj=utm +zone=${zone}${lat<0?' +south':''} +datum=WGS84 +units=m +no_defs`;
   const [e,n]=proj4('WGS84',proj,[lng,lat]);
   return{e,n,zone};
@@ -1822,7 +1826,7 @@ function conv(){
     const u=utmConv(lat,lng);
     $("utl").textContent=`UTM Zone ${u.zone}${lat>=0?'N':'S'}`;
     $("utm").innerHTML=`E: ${u.e.toFixed(3)}<br>N: ${u.n.toFixed(3)}`;
-  }catch(e){$("utm").textContent="خطأ"}
+  }catch(e){$("utl").textContent="UTM";$("utm").textContent=(e&&e.message)||"خطأ"}
   try{
     const [e2,n2]=proj4('WGS84','EPSG:22992',[lng,lat]);
     $("etm").innerHTML=`E: ${e2.toFixed(3)}<br>N: ${n2.toFixed(3)}`;
@@ -2030,7 +2034,7 @@ const SYS0=SYS;let qB=null,qH=0;const SEN={};
 .qt{text-align:center;font-size:24px;font-weight:900;color:var(--gr)}`;document.head.appendChild(s)})();
 
 /* ---------- Users / Plan ---------- */
-const uname=()=>sessionStorage.getItem("gd_name")||"ضيف",uemail=()=>sessionStorage.getItem("gd_email")||"",isAdm=()=>typeof gdIsOwnerAdmin=="function"&&gdIsOwnerAdmin();
+const uname=()=>sessionStorage.getItem("gd_name")||"ضيف",uemail=()=>sessionStorage.getItem("gd_email")||"",isAdm=()=>sessionStorage.getItem("gd_role")=="admin";
 const users=()=>{try{return JSON.parse(localStorage.getItem("gd_users")||"[]")}catch(e){return[]}};
 const me=()=>users().find(u=>u.email==uemail());
 function upMe(fn){const a=users(),m=a.find(x=>x.email==uemail());if(m){fn(m);localStorage.setItem("gd_users",JSON.stringify(a))}return m}
@@ -2059,7 +2063,7 @@ function showPro(mode){
  <ul class="pl"><li><b>GEO 3.8 FLASH</b> — شبه متكامل في جميع الأدوات</li><li><b>GEO 5.2 ULTRA</b> — موسوعي مربوط بمصادر الويب العالمية</li><li>كل أدوات المساحة (مثلثات، رفع، إحداثيات، الحاسبة الفائقة)</li><li>كل متصفحات الجيوماتكس</li><li>توليد مواقع وأكواد كاملة بدون قيود</li></ul>
  <input id="proCode" class="c" placeholder="GEO-XXXXXXX-XXXX" autocomplete="off"><button class="a" style="width:100%" onclick="redeem('proCode')">تفعيل كود الاشتراك</button>
  <div style="display:flex;gap:8px;margin-top:10px">
-   <a href="https://wa.me/201015912371?text=${encodeURIComponent('أريد الاشتراك في باقة PRO لمنصة GeoDev')}" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px">واتساب</a>
+   <a href="https://wa.me/?text=${encodeURIComponent('أريد الاشتراك في باقة PRO لمنصة GeoDev')}" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px">واتساب</a>
    <a href="mailto:${ADMIN_EMAIL}" style="flex:1;text-align:center;background:#334155;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px">إيميل</a>
  </div></div></div>`)}
  
@@ -2142,7 +2146,7 @@ const _al=adminLoad;adminLoad=function(){_al();listCodes()};
  <div class="dm">
    <button onclick="saveProjects();toggleDrawer()">حفظ المشروع</button>
    <button onclick="loadProjects();toggleDrawer()">فتح مشروع محفوظ</button>
-   <button class="adm-only" onclick="aiSettings();toggleDrawer()">إعدادات AI</button>
+   ${sessionStorage.getItem("gd_role") === "admin" ? '<button onclick="aiSettings();toggleDrawer()">إعدادات AI</button>' : ''}
    <button onclick="toggleDrawer();showPro('info')">PRO وكود الاشتراك</button>
    <button class="r" onclick="logout()">خروج</button>
  </div></aside>`);
@@ -2175,6 +2179,7 @@ const _al=adminLoad;adminLoad=function(){_al();listCodes()};
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <!-- 1. الأساسيات والذكاء الاصطناعي -->
+<script src="geo-config.js"></script>
 <script src="geo-cf.js"></script>
 <script src="geo-ui.js"></script>
 <script src="geo-vision.js"></script>
@@ -2203,6 +2208,7 @@ const _al=adminLoad;adminLoad=function(){_al();listCodes()};
 
   <script src="geodev-admin-tools-control.js?v=9"></script>
 
+<script>window.GD_OPEN_ACCESS=true;/* false = يرجع نظام التجربة/الاشتراك */ window.GD_GUEST_MODE=true;/* false = يرجع شاشة الدخول */</script>
 
 <script src="geo-academy-extras.js"></script>
 <script src="academy-ai-proplus.js"></script>
@@ -2231,8 +2237,7 @@ const _al=adminLoad;adminLoad=function(){_al();listCodes()};
 <script src="geodev-floating-controls.js?v=3"></script>
 
 <!-- 4. نظام الـ 3 أيام التجريبية + تصنيف حسابات الأدمن + استطلاع الأوتوكاد -->
-<!-- التجربة/الاشتراك معطّل بمفتاح GD_OPEN_ACCESS. للاسترجاع لاحقاً: أعد تفعيل هذا السطر وأعد الملفين من مجلد _subscription_later ثم اجعل GD_OPEN_ACCESS=false
-<script src="trial-3days-guard.js?v=3"></script>-->
+<!-- الاشتراك لاحقاً: فك التعليق لإرجاع التجربة <script src="trial-3days-guard.js?v=3"></script> -->
 <script src="admin-dashboard-segmentation.js?v=6"></script>
 
 
@@ -2251,7 +2256,8 @@ const _al=adminLoad;adminLoad=function(){_al();listCodes()};
   }
 </script>
 <style id="gd-v3">
-body:not(.gd-admin) .adm-only{display:none}
+nav button[data-t="admin"]{display:none}
+body.gd-admin nav button[data-t="admin"]{display:flex}
 .gd-proall .pro-b{display:none}
 .gd-cw{position:relative;border:1px solid var(--ln);border-radius:12px;background:var(--bg);margin-bottom:10px;overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.5)}
 .gd-cw>#chat,.gd-cw>#gisChatBox{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;position:relative;z-index:1}
@@ -2268,8 +2274,7 @@ html.light{color-scheme:light;--bg:#f1f5f9;--cd:#fff;--ln:#cbd5e1;--tx:#0f172a;-
 </style>
 <script id="gd-v3-js">
 /* ===== GeoDev v3.0 patch — يُحمَّل بعد كل السكربتات ===== */
-const PRO_FOR_ALL=true;   // true = كل المستخدمين المسجلين عندهم PRO مفعّل. غيّرها false لإرجاع نظام التجربة والأكواد.
-window.GD_OPEN_ACCESS=PRO_FOR_ALL; // مفتاح الوصول المفتوح: false + إرجاع ملفات _subscription_later = نظام الاشتراك القديم
+const PRO_FOR_ALL=false;   // true = كل المستخدمين المسجلين عندهم PRO مفعّل. غيّرها false لإرجاع نظام التجربة والأكواد.
 const VER='3.1';
 const W=(n,f)=>{try{const o=window[n];if(typeof o=='function')window[n]=function(...a){return f(o,...a)}}catch(e){}};
 const g$=id=>parseFloat($(id).value)||0;
@@ -2282,39 +2287,9 @@ W('showPro',(o,m)=>{if(!PRO_FOR_ALL||isAdm())return o(m);if(m=='info')toast('PRO
 W('refreshUI',o=>{o();if(PRO_FOR_ALL&&!isAdm())['planBadge','dPlan'].forEach(i=>{const e=$(i);if(e){e.textContent='PRO';e.className='plan-b pro'}})});
 document.body.classList.toggle('gd-proall',PRO_FOR_ALL);
 
-/* ---------- 2) أدمن المالك: كلمة مرور محلية (SHA-256 مع salt)، بدون أي بريد أو صلاحية سيرفر ---------- */
-const ADM_SS='gd_owner_adm',ADM_LS='gd_owner_key';
-window.gdIsOwnerAdmin=()=>{try{return sessionStorage.getItem(ADM_SS)==='1'}catch(e){return false}};
-const gdAdmSalt=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
-const gdAdmHash=async(salt,pw)=>{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'::'+pw));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')};
-window.adminLogin=async function(){
-  const p1=$("admPw").value,store=localStorage.getItem(ADM_LS);
-  try{
-    if(!store){
-      if($("admPw2").style.display==="none"){
-        $("admPw2").style.display="block";
-        $("admMsg").textContent="أول مرة على هذا الجهاز: أنشئ كلمة مرور خاصة بك (8 أحرف على الأقل) واكتبها مرتين. احفظها جيداً — لا يمكن استرجاعها.";
-        return;
-      }
-      if(p1.length<8)return toast("كلمة المرور 8 أحرف على الأقل","error");
-      if(p1!==$("admPw2").value)return toast("كلمتا المرور غير متطابقتين","error");
-      const salt=gdAdmSalt();
-      localStorage.setItem(ADM_LS,JSON.stringify({salt,hash:await gdAdmHash(salt,p1)}));
-    }else{
-      let rec;try{rec=JSON.parse(store)}catch(e){rec=null}
-      if(!rec||!rec.salt||!rec.hash)return toast("بيانات كلمة المرور تالفة — امسح gd_owner_key من التخزين المحلي وأعد الضبط","error");
-      if(await gdAdmHash(rec.salt,p1)!==rec.hash)return toast("كلمة المرور غير صحيحة","error");
-    }
-  }catch(e){return toast("تعذر التحقق: "+(e&&e.message||e),"error")}
-  sessionStorage.setItem(ADM_SS,"1");
-  $("admPw").value="";$("admPw2").value="";
-  adminAuthed=true;
-  $("adminGate").style.display="none";$("adminPanel").style.display="block";
-  adminLoad();syncAdmin();
-  window.dispatchEvent(new Event('gd-admin-unlocked'));
-  toast("أهلاً في لوحة الأدمن","success");
-};
-function syncAdmin(){document.body.classList.toggle('gd-admin',gdIsOwnerAdmin())}
+/* ---------- 2) زر الأدمن يظهر للأدمن فقط ---------- */
+function syncAdmin(){const a=sessionStorage.getItem('gd_role')=='admin';document.body.classList.toggle('gd-admin',a);}
+/* الأدمن: اللوحة نفسها مقفولة بكلمة سر المالك */
 ['startSession','gate','logout'].forEach(n=>W(n,(o,...a)=>{const r=o(...a);syncAdmin();return r}));
 setInterval(syncAdmin,1500);syncAdmin();
 
@@ -2997,7 +2972,7 @@ W('conv', o => {
     const el = $('ksa' + z);
     if (!el) return;
     try {
-      const pStr = `+proj=utm +zone=${z} +datum=WGS84 +units=m +no_defs`;
+      const pStr = `+proj=utm +zone=${z}${la<0?' +south':''} +datum=WGS84 +units=m +no_defs`;
       const [e, n] = proj4('WGS84', pStr, [ln, la]);
       el.innerHTML = `E: ${e.toFixed(3)} | N: ${n.toFixed(3)}`;
     } catch (_) {
@@ -3082,7 +3057,6 @@ W('renderEng',o=>{o();document.querySelectorAll('#engBar .eng').forEach(b=>{cons
 Object.entries({gisSend:'gis_chat',askGis:'gis_chat',runPy:'lab',buildSite:'studio'}).forEach(([n,f])=>W(n,(o,...a)=>off('f:'+f)?closed():o(...a)));
 /* PRO للمشتركين بكود فقط (بدون تجربة) */
 W('proLeft', o => {
-  if (window.GD_OPEN_ACCESS) return 1e12;
   if (isAdm()) return 1e12;
   const m = typeof me === 'function' ? me() : null;
   if (m && m.proUntil > Date.now()) return m.proUntil - Date.now();
@@ -3306,8 +3280,9 @@ W('toggleDrawer',o=>{o();const s=document.querySelector('#gcDmBtn span');if(s)s.
 setInterval(poll,45000);setTimeout(poll,4000);
 
 /* ===== دعوة الانضمام لقناة المنصة (تظهر مرة واحدة بعد كل دخول، وتتوقف بعد الانضمام) ===== */
-const CH_URL='https://whatsapp.com/channel/0029Vb9Z8H58KMqpqJfFJA0s';
+const CH_URL=(window.GD_CONFIG&&window.GD_CONFIG.channelUrl)||'';
 function chShow(n){
+  if(!CH_URL)return;
   if(localStorage.getItem('gd_ch_joined')||sessionStorage.getItem('gd_ch_shown')||!authed()||isAdm())return;
   if(el('proM')&&n<15)return setTimeout(()=>chShow(n+1),4000);
   sessionStorage.setItem('gd_ch_shown','1');
@@ -3394,5 +3369,6 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone()&&!sessionStorage
 </script>
   
 
+<script src="geodev-guest-mode.js?v=1"></script>
 </body>
   </html>
